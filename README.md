@@ -1,65 +1,248 @@
-# FastAPI Blog Backend - Learning Project
+
+# FastAPI Blog Backend
 
 ## 🎯 Project Overview
-A production-ready blog backend API built with FastAPI and MongoDB, designed for developers transitioning from Express.js/Node.js to Python.
+A production-ready blog backend API built with **FastAPI** and **MongoDB Atlas**, featuring JWT authentication, CRUD operations for blog posts, and comprehensive API documentation.
 
-## 📋 Development Plan
+**Tech Stack:**
+- **FastAPI** - Modern Python web framework
+- **MongoDB Atlas** - Cloud NoSQL database
+- **Motor** - Async MongoDB driver
+- **Python 3.14** - Latest Python version
+- **uv** - Fast Python package manager
+- **JWT** - Token-based authentication
+- **PBKDF2-SHA256** - Secure password hashing
 
-### Phase 1: Project Setup & Configuration
-- [ ] Install uv (modern Python package manager)
-- [ ] Initialize project with uv (creates pyproject.toml)
-- [ ] Add FastAPI and dependencies via uv
-- [ ] Create project structure
-- [ ] Configure environment variables (.env)
-- [ ] Set up MongoDB connection
-- [ ] Configure logging
+## 🚀 Quick Start
 
-### Phase 2: Core Architecture
-- [ ] Design folder structure (MVC-like pattern)
-- [ ] Create base models and schemas
-- [ ] Set up dependency injection
-- [ ] Configure CORS and middleware
-- [ ] Implement error handling
+### Prerequisites
+- Python 3.10 or higher
+- MongoDB Atlas account (free tier) OR local MongoDB
+- Git
 
-### Phase 3: Authentication & Authorization
-- [ ] User model and schema
-- [ ] JWT token generation and validation
-- [ ] Password hashing (bcrypt)
-- [ ] Auth middleware/dependencies
-- [ ] Login/Register endpoints
-- [ ] Protected route decorator
+### 1. Install uv (Python Package Manager)
 
-### Phase 4: Blog Features
-- [ ] Post model and schema (CRUD)
-- [ ] Category/Tag models
-- [ ] Comment system
-- [ ] Pagination and filtering
-- [ ] Search functionality
-- [ ] File upload (images)
+**Windows (PowerShell):**
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-### Phase 5: Advanced Features
-- [ ] Rate limiting
-- [ ] Caching (Redis optional)
-- [ ] Background tasks (email notifications)
-- [ ] API versioning
-- [ ] Request validation
-- [ ] Response serialization
+**macOS/Linux:**
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
-### Phase 6: Testing & Documentation
-- [ ] Unit tests (pytest)
-- [ ] Integration tests
-- [ ] Swagger/OpenAPI documentation (auto-generated)
-- [ ] API documentation enhancements
-- [ ] Postman collection
+### 2. Clone the Repository
+```bash
+git clone <your-repo-url>
+cd "Blog APP"
+```
 
-### Phase 7: Production Ready
-- [ ] Docker setup
-- [ ] Environment-based configuration
-- [ ] Health check endpoints
-- [ ] Monitoring and metrics
-- [ ] Deployment guide
+### 3. Install Dependencies
+```bash
+uv sync
+```
 
-## 🏗️ Project Structure
+This will:
+- Create a virtual environment in `.venv`
+- Install all dependencies from `pyproject.toml`
+- Generate `uv.lock` for reproducible builds
+
+### 4. Configure Environment Variables
+
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and update these values:
+
+```env
+# MongoDB Atlas Connection (replace with your credentials)
+MONGODB_URL=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+DATABASE_NAME=blog_db
+
+# Security (generate a secure key for production)
+SECRET_KEY=your-secret-key-change-this-in-production
+
+# CORS (add your frontend URL)
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8080
+```
+
+**To get MongoDB Atlas URL:**
+1. Sign up at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register)
+2. Create a free cluster
+3. Get connection string from "Connect" → "Connect your application"
+4. Replace `<password>` with your database user password
+
+### 5. Run the Development Server
+
+**Option 1: Using uv (Recommended)**
+```bash
+uv run uvicorn app.main:app --reload --reload-dir app --host 0.0.0.0 --port 8000
+```
+
+**Option 2: Using FastAPI CLI**
+```bash
+uv run fastapi dev app/main.py
+```
+
+The server will start at:
+- **API**: http://127.0.0.1:8000
+- **Swagger Docs**: http://127.0.0.1:8000/docs
+- **ReDoc**: http://127.0.0.1:8000/redoc
+
+## 📁 Project Structure
+
+```
+Blog APP/
+├── app/
+│   ├── api/
+│   │   └── v1/
+│   │       ├── endpoints/
+│   │       │   ├── auth.py      # Authentication endpoints
+│   │       │   ├── users.py     # User management
+│   │       │   └── posts.py     # Blog CRUD operations
+│   │       └── router.py        # API router aggregation
+│   ├── core/
+│   │   ├── config.py            # Settings management
+│   │   ├── security.py          # JWT & password hashing
+│   │   ├── dependencies.py      # FastAPI dependencies
+│   │   └── exceptions.py        # Custom exceptions
+│   ├── middleware/
+│   │   ├── logging.py           # Request logging
+│   │   └── error_handler.py     # Global error handling
+│   ├── schemas/
+│   │   ├── user.py              # User Pydantic models
+│   │   ├── post.py              # Post Pydantic models
+│   │   └── token.py             # Token models
+│   ├── database.py              # MongoDB connection
+│   └── main.py                  # FastAPI app entry point
+├── .env                         # Environment variables (not in git)
+├── .env.example                 # Environment template
+├── .gitignore                   # Git ignore rules
+├── pyproject.toml               # Project dependencies
+└── README.md                    # This file
+```
+
+## 🔑 API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/register` - Register new user
+- `POST /api/v1/auth/login` - Login and get JWT tokens
+- `POST /api/v1/auth/refresh` - Refresh access token
+
+### Users
+- `GET /api/v1/users/me` - Get current user profile
+- `PUT /api/v1/users/me` - Update current user profile
+
+### Posts
+- `GET /api/v1/posts/` - List all posts (with pagination)
+- `GET /api/v1/posts/{id}` - Get single post
+- `POST /api/v1/posts/` - Create new post (auth required)
+- `PUT /api/v1/posts/{id}` - Update post (author only)
+- `DELETE /api/v1/posts/{id}` - Delete post (author only)
+- `GET /api/v1/posts/search/?q=query` - Search posts
+
+## 🧪 Testing the API
+
+### Using Swagger UI (Recommended)
+1. Open http://127.0.0.1:8000/docs
+2. Click "Try it out" on any endpoint
+3. Fill in the parameters
+4. Click "Execute"
+
+### Using curl
+
+**Register a user:**
+```bash
+curl -X POST "http://127.0.0.1:8000/api/v1/auth/register" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "username": "testuser",
+    "password": "password123"
+  }'
+```
+
+**Login:**
+```bash
+curl -X POST "http://127.0.0.1:8000/api/v1/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "password123"
+  }'
+```
+
+**Create a post (with JWT token):**
+```bash
+curl -X POST "http://127.0.0.1:8000/api/v1/posts/" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -d '{
+    "title": "My First Post",
+    "content": "This is the content of my first blog post!",
+    "tags": ["python", "fastapi"],
+    "is_published": true
+  }'
+```
+
+## 🛠️ Development
+
+### Add New Dependencies
+```bash
+uv add package-name
+```
+
+### Update Dependencies
+```bash
+uv sync --upgrade
+```
+
+### Run with Auto-reload (Development)
+```bash
+uv run uvicorn app.main:app --reload --reload-dir app
+```
+
+**Note:** Use `--reload-dir app` to avoid watching `.venv` folder, which prevents unnecessary reloads.
+
+## 🐛 Troubleshooting
+
+### Windows Security Blocking Python DLLs
+If you get "Part of this app has been blocked" notification:
+- Open Windows Security → Virus & threat protection → Protection history
+- Find the blocked file and click "Allow"
+- Or use the built-in `hashlib` implementation (already configured)
+
+### MongoDB Connection Issues
+- Verify your MongoDB Atlas IP whitelist includes your current IP
+- Check that the connection string has `?retryWrites=true&w=majority` at the end
+- Ensure your database user has read/write permissions
+
+### Port Already in Use
+```bash
+# Windows: Find and kill process on port 8000
+Get-Process -Id (Get-NetTCPConnection -LocalPort 8000).OwningProcess | Stop-Process -Force
+```
+
+## 📚 Additional Documentation
+
+- [API Testing Guide](./API_TESTING.md) - Detailed API testing examples
+- [MongoDB Setup](./MONGODB_SETUP.md) - MongoDB installation and configuration
+
+## 🔒 Security Notes
+
+- **Never commit `.env`** file to version control
+- Change `SECRET_KEY` in production (use `openssl rand -hex 32`)
+- Use strong passwords for MongoDB users
+- Enable MongoDB Atlas IP whitelist in production
+- Use HTTPS in production
+- Implement rate limiting for production
+
+## 📄 License
+
+This project is for educational purposes.
 
 ```
 blog-api/
