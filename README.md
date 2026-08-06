@@ -542,4 +542,3 @@ docker-compose up -d
 
 ---
 
-**Ready to start building?** Let's begin with Phase 1! 🚀
